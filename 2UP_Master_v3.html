@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<title>2UP Master v3</title>
+<style>
+  :root{
+    --bg:#f4f6f8;
+    --card:#ffffff;
+    --text:#17202a;
+    --muted:#667085;
+    --border:#d9dee7;
+    --accent:#17324d;
+    --good:#117a45;
+    --bad:#b42318;
+    --warn:#9a6700;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  .wrap{
+    max-width:720px;
+    margin:0 auto;
+    padding:18px 14px 36px;
+  }
+  h1{font-size:28px;margin:6px 0 4px}
+  h2{font-size:20px;margin:0 0 12px}
+  .sub{color:var(--muted);margin:0 0 18px;line-height:1.4}
+  .card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:16px;
+    margin-bottom:14px;
+    box-shadow:0 2px 8px rgba(16,24,40,.04);
+  }
+  .grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+  }
+  @media(max-width:540px){
+    .grid{grid-template-columns:1fr}
+  }
+  label{
+    display:block;
+    font-size:13px;
+    color:var(--muted);
+    margin-bottom:6px;
+    font-weight:700;
+  }
+  input{
+    width:100%;
+    font-size:18px;
+    padding:12px 13px;
+    border:1px solid var(--border);
+    border-radius:12px;
+    outline:none;
+    background:#fff;
+  }
+  input:focus{border-color:var(--accent)}
+  button.primary{
+    width:100%;
+    border:0;
+    background:var(--accent);
+    color:white;
+    font-size:18px;
+    font-weight:800;
+    padding:14px;
+    border-radius:12px;
+    margin-top:14px;
+  }
+  button.secondary{
+    width:100%;
+    border:1px solid var(--accent);
+    background:#fff;
+    color:var(--accent);
+    font-size:16px;
+    font-weight:800;
+    padding:12px;
+    border-radius:12px;
+    margin-top:10px;
+  }
+  .summary{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+  }
+  .metric{
+    background:#f8fafc;
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:12px;
+  }
+  .metric .k{color:var(--muted);font-size:12px;margin-bottom:4px}
+  .metric .v{font-size:21px;font-weight:900}
+  .good{color:var(--good)}
+  .bad{color:var(--bad)}
+  .warn{color:var(--warn)}
+  .headline{
+    padding:14px;
+    background:#f8fafc;
+    border:1px solid var(--border);
+    border-radius:12px;
+    margin-bottom:10px;
+  }
+  .headline .k{font-size:13px;color:var(--muted);font-weight:700}
+  .headline .v{font-size:28px;font-weight:900;margin-top:3px}
+  .pill{
+    display:inline-block;
+    font-size:12px;
+    font-weight:800;
+    padding:4px 8px;
+    border-radius:999px;
+    background:#eef2f6;
+    color:var(--accent);
+    margin-bottom:8px;
+  }
+  table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:8px;
+    font-size:14px;
+  }
+  th,td{
+    text-align:right;
+    padding:10px 7px;
+    border-bottom:1px solid var(--border);
+  }
+  th:first-child,td:first-child{text-align:left}
+  tr.best{
+    background:#f2fbf6;
+    font-weight:800;
+  }
+  .note{
+    color:var(--muted);
+    font-size:12px;
+    line-height:1.45;
+    margin-top:12px;
+  }
+  .custom-row{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+    margin-top:12px;
+  }
+  @media(max-width:540px){
+    .custom-row{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>2UP Master v3</h1>
+  <p class="sub">Balanced 2UP hedging with a live-odds profit map.</p>
+
+  <div class="card">
+    <h2>Trade inputs</h2>
+    <div class="grid">
+      <div>
+        <label for="backOdds">Bookmaker 2UP odds</label>
+        <input id="backOdds" type="number" step="0.01" min="1.01" value="1.91">
+      </div>
+      <div>
+        <label for="backStake">Back stake (£)</label>
+        <input id="backStake" type="number" step="0.01" min="0.01" value="20">
+      </div>
+      <div>
+        <label for="layOdds">Exchange lay odds</label>
+        <input id="layOdds" type="number" step="0.01" min="1.01" value="2.14">
+      </div>
+      <div>
+        <label for="commission">Exchange commission (%)</label>
+        <input id="commission" type="number" step="0.1" min="0" max="20" value="2">
+      </div>
+      <div>
+        <label for="currentOdds">Current in-play odds when 2UP</label>
+        <input id="currentOdds" type="number" step="0.01" min="1.01" value="1.20">
+      </div>
+      <div>
+        <label for="minProfit">Minimum locked profit target (£)</label>
+        <input id="minProfit" type="number" step="0.50" value="5">
+      </div>
+    </div>
+    <button class="primary" id="calculate">Calculate</button>
+  </div>
+
+  <div class="card">
+    <h2>Matched-bet position</h2>
+    <div class="summary">
+      <div class="metric"><div class="k">Lay stake</div><div class="v" id="layStake">—</div></div>
+      <div class="metric"><div class="k">Lay liability</div><div class="v" id="liability">—</div></div>
+      <div class="metric"><div class="k">If team wins normally</div><div class="v" id="normalWin">—</div></div>
+      <div class="metric"><div class="k">If team does not win</div><div class="v" id="normalLose">—</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="pill">CURRENT LIVE PRICE</span>
+    <h2>Balanced 2UP hedge</h2>
+    <div class="headline">
+      <div class="k">Suggested in-play back stake</div>
+      <div class="v" id="balancedStake">—</div>
+    </div>
+    <div class="summary">
+      <div class="metric"><div class="k">Locked profit if team wins</div><div class="v" id="balancedWin">—</div></div>
+      <div class="metric"><div class="k">Locked profit if team fails</div><div class="v" id="balancedFail">—</div></div>
+    </div>
+    <div class="note" id="currentNote"></div>
+  </div>
+
+  <div class="card">
+    <h2>Live-odds profit map</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Live odds</th>
+          <th>Hedge stake</th>
+          <th>Locked profit</th>
+          <th>Meets target?</th>
+        </tr>
+      </thead>
+      <tbody id="oddsMap"></tbody>
+    </table>
+    <div class="note">
+      Lower live odds generally require a larger hedge stake but can lock a higher balanced profit. This table shows the outcome after the 2UP trigger, using the entered original back/lay setup.
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Custom live price check</h2>
+    <div class="custom-row">
+      <div>
+        <label for="customOdds">Enter any in-play odds</label>
+        <input id="customOdds" type="number" step="0.01" min="1.01" value="1.12">
+      </div>
+      <div>
+        <label>Result</label>
+        <div class="metric">
+          <div class="k">Balanced locked profit</div>
+          <div class="v" id="customProfit">—</div>
+        </div>
+      </div>
+    </div>
+    <div class="summary" style="margin-top:10px">
+      <div class="metric"><div class="k">Required hedge stake</div><div class="v" id="customStake">—</div></div>
+      <div class="metric"><div class="k">Target status</div><div class="v" id="customStatus">—</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Important</h2>
+    <div class="note" style="margin-top:0">
+      Assumes the bookmaker settles the qualifying 2UP bet as a winner once the two-goal lead is reached. The balanced hedge is a separate in-play back bet on the same team. Exchange commission is applied to winning lay outcomes only. Real market prices can move quickly and stakes may not be fully matched, so use actual matched odds and confirm bookmaker 2UP rules before placing bets.
+    </div>
+  </div>
+</div>
+
+<script>
+function money(x){
+  if(!isFinite(x)) return "—";
+  const sign = x < 0 ? "-" : "";
+  return sign + "£" + Math.abs(x).toFixed(2);
+}
+function styleValue(el,x){
+  el.classList.remove("good","bad","warn");
+  el.classList.add(x > 0.005 ? "good" : (x < -0.005 ? "bad" : "warn"));
+}
+function getInputs(){
+  return {
+    B:Number(document.getElementById("backOdds").value),
+    S:Number(document.getElementById("backStake").value),
+    L:Number(document.getElementById("layOdds").value),
+    c:Number(document.getElementById("commission").value)/100,
+    R:Number(document.getElementById("currentOdds").value),
+    minP:Number(document.getElementById("minProfit").value),
+    customR:Number(document.getElementById("customOdds").value)
+  };
+}
+function valid(i){
+  return i.B>1 && i.S>0 && i.L>1 && i.c>=0 && i.c<1 && i.R>1 && i.customR>1 && isFinite(i.minP);
+}
+function base(i){
+  const layStake = (i.B * i.S) / (i.L - i.c);
+  const liability = layStake * (i.L - 1);
+  const bookmakerWinProfit = i.S * (i.B - 1);
+  const exchangeWinNet = layStake * (1 - i.c);
+  const normalWin = bookmakerWinProfit - liability;
+  const normalLose = -i.S + exchangeWinNet;
+  return {layStake, liability, bookmakerWinProfit, exchangeWinNet, normalWin, normalLose};
+}
+function balancedAtOdds(i,b,R){
+  const hedgeStake = (b.liability + b.exchangeWinNet) / R;
+  const win = b.bookmakerWinProfit - b.liability + hedgeStake*(R-1);
+  const fail = b.bookmakerWinProfit + b.exchangeWinNet - hedgeStake;
+  const locked = (win + fail)/2;
+  return {hedgeStake,win,fail,locked};
+}
+function render(){
+  const i=getInputs();
+  if(!valid(i)){
+    alert("Please check the numbers entered.");
+    return;
+  }
+  const b=base(i);
+
+  document.getElementById("layStake").textContent=money(b.layStake);
+  document.getElementById("liability").textContent=money(b.liability);
+
+  const nw=document.getElementById("normalWin");
+  const nl=document.getElementById("normalLose");
+  nw.textContent=money(b.normalWin);
+  nl.textContent=money(b.normalLose);
+  styleValue(nw,b.normalWin);
+  styleValue(nl,b.normalLose);
+
+  const cur=balancedAtOdds(i,b,i.R);
+  document.getElementById("balancedStake").textContent=money(cur.hedgeStake);
+
+  const bw=document.getElementById("balancedWin");
+  const bf=document.getElementById("balancedFail");
+  bw.textContent=money(cur.win);
+  bf.textContent=money(cur.fail);
+  styleValue(bw,cur.win);
+  styleValue(bf,cur.fail);
+
+  document.getElementById("currentNote").textContent =
+    cur.locked >= i.minP
+      ? `At ${i.R.toFixed(2)}, the balanced hedge meets your £${i.minP.toFixed(2)} minimum locked-profit target.`
+      : `At ${i.R.toFixed(2)}, the balanced hedge locks ${money(cur.locked)}, below your £${i.minP.toFixed(2)} target.`;
+
+  const oddsList=[1.05,1.08,1.10,1.12,1.15,1.20,1.25,1.30,1.40,1.50];
+  const tbody=document.getElementById("oddsMap");
+  tbody.innerHTML="";
+  oddsList.forEach(R=>{
+    const x=balancedAtOdds(i,b,R);
+    const meets=x.locked>=i.minP;
+    const tr=document.createElement("tr");
+    if(Math.abs(R-i.R)<0.001) tr.classList.add("best");
+    tr.innerHTML=`
+      <td>${R.toFixed(2)}</td>
+      <td>${money(x.hedgeStake)}</td>
+      <td class="${x.locked>=0?'good':'bad'}">${money(x.locked)}</td>
+      <td class="${meets?'good':'warn'}">${meets?'YES':'NO'}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  const c=balancedAtOdds(i,b,i.customR);
+  document.getElementById("customProfit").textContent=money(c.locked);
+  document.getElementById("customStake").textContent=money(c.hedgeStake);
+  styleValue(document.getElementById("customProfit"),c.locked);
+
+  const cs=document.getElementById("customStatus");
+  cs.textContent=c.locked>=i.minP ? "MEETS TARGET" : "BELOW TARGET";
+  cs.classList.remove("good","bad","warn");
+  cs.classList.add(c.locked>=i.minP ? "good" : "warn");
+}
+document.getElementById("calculate").addEventListener("click",render);
+["backOdds","backStake","layOdds","commission","currentOdds","minProfit","customOdds"].forEach(id=>{
+  document.getElementById(id).addEventListener("input",render);
+});
+render();
+</script>
+</body>
+</html>
