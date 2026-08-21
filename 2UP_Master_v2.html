@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<title>2UP Master v2</title>
+<style>
+  :root{
+    --bg:#f4f6f8;
+    --card:#ffffff;
+    --text:#17202a;
+    --muted:#667085;
+    --border:#d9dee7;
+    --accent:#17324d;
+    --good:#117a45;
+    --bad:#b42318;
+    --warn:#9a6700;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  .wrap{
+    max-width:680px;
+    margin:0 auto;
+    padding:18px 14px 36px;
+  }
+  h1{font-size:28px;margin:6px 0 4px}
+  h2{font-size:20px;margin:0 0 12px}
+  .sub{color:var(--muted);margin:0 0 18px;line-height:1.4}
+  .card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:16px;
+    margin-bottom:14px;
+    box-shadow:0 2px 8px rgba(16,24,40,.04);
+  }
+  .grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+  }
+  @media(max-width:520px){
+    .grid{grid-template-columns:1fr}
+  }
+  label{
+    display:block;
+    font-size:13px;
+    color:var(--muted);
+    margin-bottom:6px;
+    font-weight:700;
+  }
+  input{
+    width:100%;
+    font-size:18px;
+    padding:12px 13px;
+    border:1px solid var(--border);
+    border-radius:12px;
+    outline:none;
+    background:#fff;
+  }
+  input:focus{border-color:var(--accent)}
+  .tabs{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:8px;
+    margin-bottom:14px;
+  }
+  .tab{
+    border:1px solid var(--border);
+    background:#fff;
+    padding:12px 8px;
+    border-radius:11px;
+    font-weight:800;
+    font-size:14px;
+  }
+  .tab.active{
+    background:var(--accent);
+    color:#fff;
+    border-color:var(--accent);
+  }
+  .recovery-row{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:8px;
+    margin-top:10px;
+  }
+  .chip{
+    border:1px solid var(--border);
+    background:#fff;
+    padding:10px 4px;
+    border-radius:10px;
+    font-weight:800;
+    font-size:14px;
+  }
+  .chip.active{
+    background:var(--accent);
+    color:#fff;
+    border-color:var(--accent);
+  }
+  button.primary{
+    width:100%;
+    border:0;
+    background:var(--accent);
+    color:white;
+    font-size:18px;
+    font-weight:800;
+    padding:14px;
+    border-radius:12px;
+    margin-top:14px;
+  }
+  button.secondary{
+    width:100%;
+    border:1px solid var(--accent);
+    background:#fff;
+    color:var(--accent);
+    font-size:16px;
+    font-weight:800;
+    padding:12px;
+    border-radius:12px;
+    margin-top:10px;
+  }
+  .summary{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+  }
+  .metric{
+    background:#f8fafc;
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:12px;
+  }
+  .metric .k{color:var(--muted);font-size:12px;margin-bottom:4px}
+  .metric .v{font-size:21px;font-weight:900}
+  .good{color:var(--good)}
+  .bad{color:var(--bad)}
+  .warn{color:var(--warn)}
+  .headline{
+    padding:14px;
+    background:#f8fafc;
+    border:1px solid var(--border);
+    border-radius:12px;
+    margin-bottom:10px;
+  }
+  .headline .k{font-size:13px;color:var(--muted);font-weight:700}
+  .headline .v{font-size:28px;font-weight:900;margin-top:3px}
+  table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:8px;
+    font-size:14px;
+  }
+  th,td{
+    text-align:right;
+    padding:10px 7px;
+    border-bottom:1px solid var(--border);
+  }
+  th:first-child,td:first-child{text-align:left}
+  .note{
+    color:var(--muted);
+    font-size:12px;
+    line-height:1.45;
+    margin-top:12px;
+  }
+  .hidden{display:none}
+  .pill{
+    display:inline-block;
+    font-size:12px;
+    font-weight:800;
+    padding:4px 8px;
+    border-radius:999px;
+    background:#eef2f6;
+    color:var(--accent);
+    margin-bottom:8px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>2UP Master v2</h1>
+  <p class="sub">Back + lay calculator with in-play target-profit and balanced-hedge modes.</p>
+
+  <div class="card">
+    <h2>Trade inputs</h2>
+    <div class="grid">
+      <div>
+        <label for="backOdds">Bookmaker 2UP odds</label>
+        <input id="backOdds" type="number" step="0.01" min="1.01" value="1.91">
+      </div>
+      <div>
+        <label for="backStake">Back stake (£)</label>
+        <input id="backStake" type="number" step="0.01" min="0.01" value="20">
+      </div>
+      <div>
+        <label for="layOdds">Exchange lay odds</label>
+        <input id="layOdds" type="number" step="0.01" min="1.01" value="2.14">
+      </div>
+      <div>
+        <label for="commission">Exchange commission (%)</label>
+        <input id="commission" type="number" step="0.1" min="0" max="20" value="2">
+      </div>
+      <div>
+        <label for="recoveryOdds">In-play back odds when 2UP</label>
+        <input id="recoveryOdds" type="number" step="0.01" min="1.01" value="1.20">
+      </div>
+      <div>
+        <label for="targetProfit">Target profit if team wins (£)</label>
+        <input id="targetProfit" type="number" step="0.50" value="10">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Choose recovery method</h2>
+    <div class="tabs">
+      <button class="tab active" data-mode="target">Target Profit</button>
+      <button class="tab" data-mode="percent">Recovery %</button>
+    </div>
+
+    <div id="percentControls" class="hidden">
+      <label>Recovery target as % of original lay liability</label>
+      <div class="recovery-row">
+        <button class="chip active" data-r="1.5">150%</button>
+        <button class="chip" data-r="2">200%</button>
+        <button class="chip" data-r="2.5">250%</button>
+        <button class="chip" data-r="3">300%</button>
+      </div>
+    </div>
+
+    <button class="primary" id="calculate">Calculate</button>
+    <button class="secondary" id="balancedBtn">Use balanced 2UP hedge</button>
+  </div>
+
+  <div class="card">
+    <h2>Matched-bet position</h2>
+    <div class="summary">
+      <div class="metric"><div class="k">Lay stake</div><div class="v" id="layStake">—</div></div>
+      <div class="metric"><div class="k">Lay liability</div><div class="v" id="liability">—</div></div>
+      <div class="metric"><div class="k">If team wins normally</div><div class="v" id="normalWin">—</div></div>
+      <div class="metric"><div class="k">If team does not win</div><div class="v" id="normalLose">—</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="pill" id="modePill">TARGET PROFIT</span>
+    <h2>2UP recovery result</h2>
+    <div class="headline">
+      <div class="k">Suggested in-play back stake</div>
+      <div class="v" id="recoveryStake">—</div>
+    </div>
+    <div class="summary">
+      <div class="metric"><div class="k">2UP → team wins</div><div class="v" id="twoUpWins">—</div></div>
+      <div class="metric"><div class="k">2UP → team fails to win</div><div class="v" id="twoUpFails">—</div></div>
+    </div>
+    <div class="note" id="resultNote"></div>
+  </div>
+
+  <div class="card">
+    <h2>Quick comparison</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Method</th>
+          <th>Stake</th>
+          <th>2UP→Win</th>
+          <th>2UP→Fail</th>
+        </tr>
+      </thead>
+      <tbody id="comparison"></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>Important</h2>
+    <div class="note" style="margin-top:0">
+      This calculator assumes the bookmaker's 2UP offer settles the original back bet as a winner once the qualifying two-goal lead is reached. 
+      The in-play recovery is a separate back bet on the same team. Exchange commission is applied only to winning exchange lay outcomes.
+      A larger recovery stake increases the result if the team eventually wins, but makes the result worse if it gives up the lead.
+      Always check the bookmaker's specific 2UP rules, market eligibility, settlement terms and stake limits.
+    </div>
+  </div>
+</div>
+
+<script>
+let selectedRecovery = 1.5;
+let mode = "target";
+let manualBalanced = false;
+
+function money(x){
+  if (!isFinite(x)) return "—";
+  const sign = x < 0 ? "-" : "";
+  return sign + "£" + Math.abs(x).toFixed(2);
+}
+function styleValue(el, x){
+  el.classList.remove("good","bad","warn");
+  el.classList.add(x > 0.005 ? "good" : (x < -0.005 ? "bad" : "warn"));
+}
+function getInputs(){
+  return {
+    B:Number(document.getElementById("backOdds").value),
+    S:Number(document.getElementById("backStake").value),
+    L:Number(document.getElementById("layOdds").value),
+    c:Number(document.getElementById("commission").value)/100,
+    R:Number(document.getElementById("recoveryOdds").value),
+    T:Number(document.getElementById("targetProfit").value)
+  };
+}
+function valid(i){
+  return i.B>1 && i.S>0 && i.L>1 && i.c>=0 && i.c<1 && i.R>1 && isFinite(i.T);
+}
+function base(i){
+  const layStake = (i.B * i.S) / (i.L - i.c);
+  const liability = layStake * (i.L - 1);
+  const bookmakerWinProfit = i.S * (i.B - 1);
+  const exchangeWinNet = layStake * (1 - i.c);
+  const normalWin = bookmakerWinProfit - liability;
+  const normalLose = -i.S + exchangeWinNet;
+  return {layStake, liability, bookmakerWinProfit, exchangeWinNet, normalWin, normalLose};
+}
+function outcome(i,b,recoveryStake){
+  const recoveryProfitIfWin = recoveryStake * (i.R - 1);
+  const twoUpWins = b.bookmakerWinProfit - b.liability + recoveryProfitIfWin;
+  const twoUpFails = b.bookmakerWinProfit + b.exchangeWinNet - recoveryStake;
+  return {recoveryStake, twoUpWins, twoUpFails};
+}
+function targetScenario(i,b){
+  // Solve for a recovery stake that gives target total profit if team eventually wins.
+  const need = (i.T - b.bookmakerWinProfit + b.liability) / (i.R - 1);
+  const stake = Math.max(0, need);
+  return outcome(i,b,stake);
+}
+function percentScenario(i,b,m){
+  const targetRecoveryProfit = b.liability * m;
+  const stake = targetRecoveryProfit / (i.R - 1);
+  return outcome(i,b,stake);
+}
+function balancedScenario(i,b){
+  // Equalise 2UP->win and 2UP->fail outcomes:
+  // -liability + stake*(R-1) = exchangeWinNet - stake
+  const stake = (b.liability + b.exchangeWinNet) / i.R;
+  return outcome(i,b,stake);
+}
+function renderScenario(label,s,note){
+  document.getElementById("modePill").textContent = label;
+  document.getElementById("recoveryStake").textContent = money(s.recoveryStake);
+
+  const w = document.getElementById("twoUpWins");
+  const f = document.getElementById("twoUpFails");
+  w.textContent = money(s.twoUpWins);
+  f.textContent = money(s.twoUpFails);
+  styleValue(w,s.twoUpWins);
+  styleValue(f,s.twoUpFails);
+  document.getElementById("resultNote").textContent = note;
+}
+function calculate(){
+  const i = getInputs();
+  if(!valid(i)){
+    alert("Please check the numbers entered.");
+    return;
+  }
+  const b = base(i);
+
+  document.getElementById("layStake").textContent = money(b.layStake);
+  document.getElementById("liability").textContent = money(b.liability);
+
+  const nw=document.getElementById("normalWin");
+  const nl=document.getElementById("normalLose");
+  nw.textContent=money(b.normalWin);
+  nl.textContent=money(b.normalLose);
+  styleValue(nw,b.normalWin);
+  styleValue(nl,b.normalLose);
+
+  let s;
+  if(manualBalanced){
+    s = balancedScenario(i,b);
+    renderScenario(
+      "BALANCED 2UP HEDGE",
+      s,
+      "This stake equalises the two post-2UP outcomes at the entered in-play odds."
+    );
+  } else if(mode==="target"){
+    s = targetScenario(i,b);
+    const exact = Math.abs(s.twoUpWins - i.T) < 0.02;
+    renderScenario(
+      "TARGET PROFIT",
+      s,
+      s.recoveryStake===0
+        ? "Your existing 2UP position already meets or exceeds the target profit if the team wins, so no extra recovery stake is required."
+        : (exact
+            ? "This stake targets the entered total profit if the team eventually wins. Check the 2UP→Fail figure before placing it."
+            : "Target calculation shown using the entered odds.")
+    );
+  } else {
+    s = percentScenario(i,b,selectedRecovery);
+    renderScenario(
+      Math.round(selectedRecovery*100)+"% RECOVERY",
+      s,
+      "Recovery percentage is based on the original lay liability, matching Version 1."
+    );
+  }
+
+  const rows = [
+    ["Target £"+i.T.toFixed(2), targetScenario(i,b)],
+    ["150%", percentScenario(i,b,1.5)],
+    ["300%", percentScenario(i,b,3)],
+    ["Balanced", balancedScenario(i,b)]
+  ];
+  const tbody=document.getElementById("comparison");
+  tbody.innerHTML="";
+  rows.forEach(([name,x])=>{
+    const tr=document.createElement("tr");
+    tr.innerHTML=`
+      <td>${name}</td>
+      <td>${money(x.recoveryStake)}</td>
+      <td class="${x.twoUpWins>=0?'good':'bad'}">${money(x.twoUpWins)}</td>
+      <td class="${x.twoUpFails>=0?'good':'bad'}">${money(x.twoUpFails)}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+document.querySelectorAll(".tab").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    manualBalanced=false;
+    document.querySelectorAll(".tab").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    mode=btn.dataset.mode;
+    document.getElementById("percentControls").classList.toggle("hidden",mode!=="percent");
+    calculate();
+  });
+});
+document.querySelectorAll(".chip").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    manualBalanced=false;
+    document.querySelectorAll(".chip").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    selectedRecovery=Number(btn.dataset.r);
+    calculate();
+  });
+});
+document.getElementById("balancedBtn").addEventListener("click",()=>{
+  manualBalanced=true;
+  calculate();
+});
+document.getElementById("calculate").addEventListener("click",()=>{
+  manualBalanced=false;
+  calculate();
+});
+["backOdds","backStake","layOdds","commission","recoveryOdds","targetProfit"].forEach(id=>{
+  document.getElementById(id).addEventListener("input",()=>{
+    manualBalanced=false;
+    calculate();
+  });
+});
+calculate();
+</script>
+</body>
+</html>
